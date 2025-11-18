@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Calculator</title>
+    <!-- Untuk kustomisasi font dan efek klik tombol -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* Menggunakan font Inter */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Efek klik tombol yang lebih baik */
+        .btn-calc {
+            transition: all 0.1s ease-in-out;
+        }
+        .btn-calc:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex items-center justify-center p-4">
+
+    <div class="w-full max-w-sm bg-gray-800 rounded-2xl shadow-2xl p-6 space-y-4">
+        
+        <!-- Tulisan yang ada di bagian atas kalkulator saat pertama kali membuka kalkulator -->
+        <div>
+             <p id="username" class="text-center mt-2 text-gray-300 text-sm font-semibold">
+                Marvelius Harven Adrian Lim - 1710624075
+            </p>
+        </br>
+            <img id="statusImage" 
+                 src="https://placehold.co/400x100/374151/E5E7EB?text=Kalkulator" 
+                 alt="Status Kalkulator"
+                 class="w-full rounded-lg transition-all duration-300 ease-in-out shadow-inner">
+        </div>
+
+        <!-- Background sebagai bentuk kalkulator -->
+        <div class="bg-gray-900 rounded-lg p-4 shadow-inner">
+            <input type="text" id="display" 
+                   class="w-full bg-transparent text-right text-5xl font-mono text-white border-0 outline-none p-2" 
+                   readonly 
+                   placeholder="0">
+        </div>
+
+        <!-- Grid untuk tombol-tombol dalam kalkulator -->
+        <div class="grid grid-cols-4 gap-3">
+            <!-- Tombol baris C, Del, %, /, dalam kalkulator -->
+            <button data-value="C" class="btn-calc text-2xl font-bold bg-red-600 hover:bg-red-500 rounded-lg p-5 shadow-md text-white">C</button>
+            <button data-value="DEL" class="btn-calc text-2xl font-bold bg-gray-600 hover:bg-gray-500 rounded-lg p-5 shadow-md text-white">DEL</button>
+            <button data-value="%" class="btn-calc text-2xl font-bold bg-gray-600 hover:bg-gray-500 rounded-lg p-5 shadow-md text-white">%</button>
+            <button data-value="/" class="btn-calc text-2xl font-bold bg-blue-600 hover:bg-blue-500 rounded-lg p-5 shadow-md text-white">/</button>
+
+            <!--  Tombol baris 7, 8, 9, *, dalam kalkulator  -->
+            <button data-value="7" class="btn-calc text-2xl font-bold bg-gray-700 hover:bg-gray-600 rounded-lg p-5 shadow-md text-white">7</button>
+            <button data-value="8" class="btn-calc text-2xl font-bold bg-gray-700 hover:bg-gray-600 rounded-lg p-5 shadow-md text-white">8</button>
+            <button data-value="9" class="btn-calc text-2xl font-bold bg-gray-700 hover:bg-gray-600 rounded-lg p-5 shadow-md text-white">9</button>
+            <button data-value="*" class="btn-calc text-2xl font-bold bg-blue-600 hover:bg-blue-500 rounded-lg p-5 shadow-md text-white">*</button>
+
+            <!--  Tombol baris 4, 5, 6, -, dalam kalkulator  -->
+            <button data-value="4" class="btn-calc text-2xl font-bold bg-gray-700 hover:bg-gray-600 rounded-lg p-5 shadow-md text-white">4</button>
+            <button data-value="5" class="btn-calc text-2xl font-bold bg-gray-700 hover:bg-gray-600 rounded-lg p-5 shadow-md text-white">5</button>
+            <button data-value="6" class="btn-calc text-2xl font-bold bg-gray-700 hover:bg-gray-600 rounded-lg p-5 shadow-md text-white">6</button>
+            <button data-value="-" class="btn-calc text-2xl font-bold bg-blue-600 hover:bg-blue-500 rounded-lg p-5 shadow-md text-white">-</button>
+
+            <!--  Tombol baris 1, 2, 3, +, dalam kalkulator  -->
+            <button data-value="1" class="btn-calc text-2xl font-bold bg-gray-700 hover:bg-gray-600 rounded-lg p-5 shadow-md text-white">1</button>
+            <button data-value="2" class="btn-calc text-2xl font-bold bg-gray-700 hover:bg-gray-600 rounded-lg p-5 shadow-md text-white">2</button>
+            <button data-value="3" class="btn-calc text-2xl font-bold bg-gray-700 hover:bg-gray-600 rounded-lg p-5 shadow-md text-white">3</button>
+            <button data-value="+" class="btn-calc text-2xl font-bold bg-blue-600 hover:bg-blue-500 rounded-lg p-5 shadow-md text-white">+</button>
+
+            <!--  Tombol baris 0, ., =, dalam kalkulator  -->
+            <button data-value="0" class="btn-calc col-span-2 text-2xl font-bold bg-gray-700 hover:bg-gray-600 rounded-lg p-5 shadow-md text-white">0</button>
+            <button data-value="." class="btn-calc text-2xl font-bold bg-gray-700 hover:bg-gray-600 rounded-lg p-5 shadow-md text-white">.</button>
+            <button data-value="=" class="btn-calc text-2xl font-bold bg-green-600 hover:bg-green-500 rounded-lg p-5 shadow-md text-white">=</button>
+        </div>
+
+    </div>
+
+    <script>
+        //  Menunggu seluruh isi halaman web selesai dimuat (HTML, elemen, dll) sebelum menjalankan kode di dalam fungsi
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            //  Mengambil elemen dari HTML kolom tampilan, gambar status, dan semua tombol kalkulator agar bisa digunakan di JavaScript 
+            const display = document.getElementById('display');
+            const statusImage = document.getElementById('statusImage');
+            const buttons = document.querySelectorAll('.btn-calc');
+
+            //  Menyimpan tiga gambar berbeda yang akan ditampilkan sesuai kondisi (normal, success, atau error)
+            const imgNormal = 'https://placehold.co/400x100/374151/E5E7EB?text=Kalkulator';
+            const imgSuccess = 'https://placehold.co/400x100/16A34A/FFFFFF?text=Sukses!';
+            const imgError = 'https://placehold.co/400x100/DC2626/FFFFFF?text=Error!';
+
+            /**
+              Fungsi untuk mengganti gambar status kalkulator tergantung hasilnya (berhasil, error, atau normal)
+             */
+            function changeImage(state) {
+                if (state === 'success') {
+                    statusImage.src = imgSuccess;
+                    statusImage.alt = "Perhitungan Sukses";
+                } else if (state === 'error') {
+                    statusImage.src = imgError;
+                    statusImage.alt = "Error Perhitungan";
+                } else {
+                    //  Jika tidak keduanya, berarti kondisi normal, maka gambar dikembalikan ke imgNormal, dalam kasus ini "Status kalkulator"
+                    statusImage.src = imgNormal;
+                    statusImage.alt = "Status Kalkulator";
+                }
+            }
+
+            /**
+              Menghapus isi tampilan kalkulator dan mengembalikan gambar status ke kondisi normal
+             */
+            function clearDisplay() {
+                display.value = '';
+                changeImage('normal'); // Memanggil function untuk mengubah gambar
+            }
+
+            /**
+              Menghapus satu karakter terakhir dari tampilan (seperti tombol “DEL”)
+             */
+            function deleteLastChar() {
+                display.value = display.value.slice(0, -1);
+            }
+
+            /**
+              Menambahkan angka atau simbol ke tampilan kalkulator setiap kali tombol ditekan
+             */
+            function appendToDisplay(value) {
+                display.value += value;
+            }
+
+            /**
+              Menghitung hasil dari ekspresi matematika yang ada di display
+             */
+            function calculateResult() {
+                //  Jika kosong maka tampilan erro
+                if (display.value === '') {
+                    changeImage('error');
+                    display.value = 'Kosong!';
+                    //  Jika benar, maka menampilkan hasil dan mengubah gambar jadi sukses
+                    setTimeout(clearDisplay, 1500);
+                    return;
+                }
+
+                try {
+                    //  Mengganti simbol persen (%) dengan “/100” agar bisa dihitung sebagai persentase
+                    let result = eval(display.value
+                        .replace(/%/g, '/100') //  Mengganti simbol persen (%) dengan “/100” agar bisa dihitung sebagai persentase 
+                    ); 
+                    
+                    //  Menilai apakah kalkulasi dapat dijalankan atau tidak dengan memastikan angka valid. Selanjutkan akan masuk ke dua kategori berikut: 
+                    if (isFinite(result)) {
+                        display.value = result;
+                        changeImage('success'); //  Apabila kalkulasi berhasil dijalankan, maka akan menampilkan pesan "Success"
+                    } else {
+                        throw new Error("Hasil tidak valid");
+                    }
+
+                } catch (error) {
+                    console.error("Error kalkulasi:", error);
+                    display.value = 'Error';
+                    changeImage('error'); //  Apabila kalkulasi tidak dapat dijalankan, maka akan menampilkan pesan "Error" 
+                    setTimeout(clearDisplay, 1500);
+                }
+            }
+
+
+            //  Apabila ada tombol yang ditekan, maka akan menjalankan fungsi tombol tersebut 
+            buttons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const value = button.getAttribute('data-value');
+
+                    //  Jelaskan Kodingan ini apa 
+                    switch(value) {
+                        case 'C':
+                            //  Jika tombol C ditekan, maka display kalkulator akan dikosongkan 
+                            clearDisplay();
+                            break;
+                        case 'DEL':
+                            //  Jika tombol DEL ditekan, maka akan menghapus karakter terakhir 
+                            deleteLastChar();
+                            break;
+                        case '=':
+                            //  Jika tombol = ditekan, maka kalkulator akan menghitung hasil dari angka dan operasi yang dimasukkan
+                            calculateResult();
+                            break;
+                        default:
+                            //  jika bukan itu semua, mengecek dulu apakah gambar status menunjukkan sukses atau error. jika iya, layar dibersihkan dulu.Lalu, angka atau simbol yang ditekan ditambahkan ke layar lewat appendToDisplay(value)
+                            if (statusImage.src === imgSuccess || statusImage.src === imgError) {
+                                clearDisplay();
+                            }
+                            appendToDisplay(value);
+                            break;
+                    }
+                });
+            });
+
+            //  Koding agar kalkulator bisa digunakan lewat keyboard, bukan hanya tombol di layar 
+            document.addEventListener('keydown', (e) => {
+                const key = e.key;
+
+                if (key >= '0' && key <= '9' || key === '.' || key === '+' || key === '-' || key === '*' || key === '/' || key === '%') {
+                    if (statusImage.src === imgSuccess || statusImage.src === imgError) {
+                        clearDisplay();
+                    }
+                    appendToDisplay(key);
+                    e.preventDefault();
+                } else if (key === 'Enter' || key === '=') {
+                    calculateResult();
+                    e.preventDefault();
+                } else if (key === 'Backspace') {
+                    deleteLastChar();
+                    e.preventDefault();
+                } else if (key === 'Escape' || key.toLowerCase() === 'c') {
+                    clearDisplay();
+                    e.preventDefault();
+                }
+            });
+
+        });
+    </script>
+</body>
+</html>
